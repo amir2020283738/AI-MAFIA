@@ -2,63 +2,112 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI MAFIA</title>
 
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
-  background: #090d18;
-  color: #f4f5fa;
+  background: #0b1020;
+  color: white;
   font-family: Arial, sans-serif;
 }
 
 header {
-  padding: 18px;
-  background: #111827;
+  background: #151d32;
+  padding: 20px;
   display: flex;
   justify-content: space-between;
   flex-wrap: wrap;
+  border-bottom: 2px solid #35435e;
 }
 
-header b {
-  color: #f0c66d;
+.logo {
+  font-size: 23px;
+  font-weight: bold;
 }
 
-.wrap {
-  max-width: 900px;
-  margin: 16px auto;
-  padding: 12px;
-}
+.logo span { color: #ed505e; }
 
-.card {
-  background: #151e30;
-  border: 1px solid #34415a;
-  border-radius: 14px;
+.host { color: #ffd166; }
+
+.container {
+  max-width: 850px;
+  margin: auto;
   padding: 14px;
-  margin-bottom: 12px;
+}
+
+.box {
+  background: #17223a;
+  border: 1px solid #34435e;
+  border-radius: 15px;
+  padding: 15px;
+  margin-bottom: 15px;
+}
+
+h2 {
+  font-size: 19px;
+  margin-top: 0;
 }
 
 .players {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: 1fr 1fr;
   gap: 8px;
-  margin-top: 12px;
 }
 
 .player {
-  background: #202c42;
-  border-radius: 10px;
   padding: 12px;
+  background: #263550;
+  border-radius: 9px;
 }
 
-.chat {
-  height: 40vh;
-  min-height: 250px;
+#phase {
+  text-align: center;
+  font-size: 27px;
+  font-weight: bold;
+  margin: 15px 0;
+}
+
+#timer {
+  text-align: center;
+  font-size: 55px;
+  font-weight: bold;
+  color: #ffd166;
+  background: #0c1428;
+  border: 2px solid #536485;
+  border-radius: 15px;
+  padding: 20px;
+  margin-bottom: 15px;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+button {
+  border: 0;
+  border-radius: 10px;
+  padding: 13px 18px;
+  background: #4265a0;
+  color: white;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:active { opacity: .7; }
+
+.start { background: #238b60; }
+.stop { background: #c43e50; }
+
+#chat {
+  height: 300px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
@@ -66,40 +115,98 @@ header b {
   margin-top: 15px;
 }
 
-.msg {
-  background: #202c42;
+.message {
+  background: #263550;
+  padding: 11px;
   border-radius: 10px;
-  padding: 10px;
-  max-width: 90%;
+  overflow-wrap: anywhere;
 }
 
-.me {
-  align-self: flex-end;
-  background: #44351d;
-}
-
-.sys {
-  align-self: center;
-  color: #f0c66d;
+.system {
   text-align: center;
+  color: #ffd166;
+  background: transparent;
 }
 
-button {
-  padding: 12px;
-  border: 0;
-  border-radius: 9px;
-  background: #394b6a;
-  color: white;
-  font-weight: bold;
-  margin: 4px;
-  cursor: pointer;
+.mine {
+  background: #44351d;
+  align-self: flex-end;
 }
 
-button.red {
-  background: #d94350;
+form {
+  display: flex;
+  gap: 7px;
+  margin-top: 12px;
 }
 
 input {
+  min-width: 0;
+  flex: 1;
   padding: 12px;
   border-radius: 9px;
-  background: #0b
+  border: 1px solid #536485;
+  background: #0c1428;
+  color: white;
+}
+
+.note {
+  color: #aab5c9;
+  font-size: 12px;
+}
+
+@media(max-width:500px) {
+  .logo { font-size: 19px; }
+  #timer { font-size: 48px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">🕵️ AI <span>MAFIA</span></div>
+  <div class="host">👑 AMIR · ВЕДУЩИЙ</div>
+</header>
+
+<div class="container">
+
+  <section class="box">
+    <h2>👥 Игроки</h2>
+    <div class="players" id="players"></div>
+  </section>
+
+  <section class="box">
+
+    <div id="phase">🎮 ГОТОВЫ К ИГРЕ?</div>
+
+    <div id="timer">00:00</div>
+
+    <div class="buttons">
+      <button class="start" id="start">▶ Начать игру</button>
+      <button class="stop" id="stop">■ Остановить</button>
+    </div>
+
+    <div id="chat">
+      <div class="message system">
+        Добро пожаловать в AI MAFIA!
+      </div>
+    </div>
+
+    <form id="form">
+      <input id="messageInput" placeholder="Напиши сообщение...">
+      <button type="submit">➤</button>
+    </form>
+
+    <p class="note">
+      Демо-версия: персонажи отвечают по встроенным сценариям,
+      а не через настоящие сервисы ИИ.
+    </p>
+
+  </section>
+</div>
+
+<script>
+(function () {
+
+  const names = [
+    "🤖 Chat
