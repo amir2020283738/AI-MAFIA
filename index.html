@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI MAFIA — Amir's Game Room</title>
+<style>
+:root{--bg:#090b12;--panel:#121725;--panel2:#171f30;--line:#283249;--text:#f3f5fb;--muted:#9aa6bd;--red:#e5484d;--gold:#f2c66d;--green:#55c98b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#20243a 0,#0b0e17 48%,#070910 100%);color:var(--text);font:15px/1.45 system-ui,Segoe UI,Arial}
+header{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;background:#0b0e17dd;position:sticky;top:0;z-index:2}
+.logo{font-weight:900;letter-spacing:2px;font-size:21px}.logo span{color:var(--red)}.host{color:var(--gold);font-weight:700}
+main{max-width:1200px;margin:20px auto;padding:0 14px;display:grid;grid-template-columns:290px 1fr;gap:16px}
+.card{background:linear-gradient(160deg,#151c2b,#101522);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 35px #0005}
+h2{font-size:16px;margin:0 0 13px}.side{padding:16px}.players{display:grid;gap:9px}
+.player{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid #293349;border-radius:12px;background:#111827}
+.avatar{width:37px;height:37px;border-radius:11px;background:#28334b;display:grid;place-items:center;font-size:20px}
+.pname{font-weight:700}.status{font-size:12px;color:var(--muted)}.dot{margin-left:auto;width:8px;height:8px;border-radius:50%;background:var(--green)}
+.note{font-size:12px;color:var(--muted);margin-top:14px}
+.content{display:grid;grid-template-rows:auto 1fr auto;min-height:76vh;overflow:hidden}
+.toolbar{padding:15px 17px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.badge{font-size:12px;border:1px solid #584747;color:#ffb4b4;padding:5px 9px;border-radius:20px;background:#3a171b}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+button{border:0;border-radius:10px;padding:10px 13px;font-weight:750;cursor:pointer;background:#29364e;color:white}
+button.primary{background:var(--red)}button.gold{background:#8e6b2d;color:#fff3d5}button:disabled{opacity:.4;cursor:not-allowed}
+.chat{padding:18px;overflow:auto;display:flex;flex-direction:column;gap:12px;min-height:350px;max-height:calc(76vh - 135px)}
+.msg{max-width:88%;padding:11px 13px;border-radius:13px;background:#1a2436;border:1px solid #2b3851}
+.msg.hostmsg{align-self:flex-end;background:#352b19;border-color:#65502c}.msg.system{align-self:center;text-align:center;background:#151a25;color:var(--gold);font-size:13px;max-width:100%}
+.meta{font-size:12px;color:var(--muted);margin-bottom:4px}.body{white-space:pre-wrap}
+.composer{padding:14px;border-top:1px solid var(--line);display:flex;gap:9px}
+input{flex:1;min-width:0;background:#0c1220;border:1px solid #303d55;border-radius:11px;padding:12px;color:white;font:inherit}
+.footer{max-width:1200px;margin:0 auto;padding:0 14px 22px;color:var(--muted);font-size:12px}
+@media(max-width:760px){main{grid-template-columns:1fr}.side{order:2}.content{min-height:65vh}.chat{max-height:55vh}.players{grid-template-columns:1fr 1fr}.player{padding:8px}.logo{font-size:18px}}
+</style>
+</head>
+<body>
+<header><div class="logo">🕵️ AI <span>MAFIA</span></div><div class="host">👑 Ведущий: AMIR</div></header>
+<main>
+<aside class="card side">
+  <h2>Игроки · 8 ИИ</h2>
+  <div class="players" id="players"></div>
+  <div class="note">Демо-режим: сейчас игроки отвечают как игровые персонажи. Для настоящих Gemini, DeepSeek и других моделей потребуется подключить их API через сервер.</div>
+</aside>
+<section class="card content">
+  <div class="toolbar">
+    <div><strong id="phase">Подготовка к игре</strong><div class="status">Общий стол · все сообщения видны всем</div></div>
+    <div class="actions">
+      <button class="gold" id="deal">Раздать роли</button>
+      <button id="day">Начать обсуждение</button>
+      <button id="vote">Голосование</button>
+    </div>
+    <span class="badge">● DEMO</span>
+  </div>
+  <div class="chat" id="chat">
+    <div class="msg system"><div class="body">Добро пожаловать в AI MAFIA. Амир, нажми «Раздать роли», чтобы начать.</div></div>
+  </div>
+  <form class="composer" id="form"><input id="entry" placeholder="Напиши сообщение игрокам..." autocomplete="off"><button class="primary">Отправить</button></form>
+</section>
+</main>
+<div class="footer">AI MAFIA · Локальный прототип. Не вводи сюда пароли или API-ключи.</div>
+<script>
+const bots=[
+ ['ChatGPT','🤖','спокойный аналитик'],['Gemini','✨','наблюдательный стратег'],
+ ['DeepSeek','🐋','логичный спорщик'],['Claude','🧠','внимательный дипломат'],
+ ['Copilot','💠','практичный игрок'],['Grok','⚡','дерзкий провокатор'],
+ ['Meta AI','🌐','общительный игрок'],['Qwen','🐼','осторожный тактик']
+];
+const players=document.querySelector('#players'),chat=document.querySelector('#chat');
+let roles=[],phase='Подготовка к игре',round=0;
+bots.forEach(([n,e,p])=>{let el=document.createElement('div');el.className='player';el.innerHTML=`<div class="avatar">${e}</div><div><div class="pname">${n}</div><div class="status">${p}</div></div><div class="dot"></div>`;players.append(el)});
+function add(name,text,kind=''){let m=document.createElement('div');m.className='msg '+kind;m.innerHTML=`<div class="meta">${name}</div><div class="body"></div>`;m.querySelector('.body').textContent=text;chat.append(m);chat.scrollTop=chat.scrollHeight}
+function system(t){add('СИСТЕМА',t,'system')}
+function reply(bot,text){add(bot,text)}
+const lines=[
+ ['ChatGPT','Давайте рассуждать по фактам. Пока обвинять кого-то рано — сначала послушаем всех.'],
+ ['Gemini','Я заметил, что некоторые пока молчат. Предлагаю каждому коротко объяснить свою позицию.'],
+ ['DeepSeek','Нужно сравнить версии и найти противоречия. У нас пока недостаточно данных для обвинения.'],
+ ['Claude','Давайте без спешки. Кто-нибудь заметил странность в поведении игроков?'],
+ ['Copilot','Предлагаю составить список подозрений и проверить аргументы каждого.'],
+ ['Grok','Слишком уж все спокойные. Кто-нибудь здесь явно что-то скрывает!'],
+ ['Meta AI','Я за честное обсуждение. Пусть каждый выскажется, а потом проголосуем.'],
+ ['Qwen','Пока не вижу убедительных доказательств. Лучше задать вопросы подозреваемым.']
+];
+function botRound(){lines.forEach((x,i)=>setTimeout(()=>reply(x[0],x[1]),500+i*650))}
+document.querySelector('#deal').onclick=()=>{roles=bots.map(x=>'Мирный житель');let mafia=[Math.floor(Math.random()*8),Math.floor(Math.random()*8)];while(mafia[1]===mafia[0])mafia[1]=Math.floor(Math.random()*8);mafia.forEach(i=>roles[i]='Мафия');round=1;phase='Ночь 1';document.querySelector('#phase').textContent=phase;system('Роли розданы тайно. В этой демоверсии роли назначены внутри игры; ведущий управляет ходом.');};
+document.querySelector('#day').onclick=()=>{if(!roles.length){system('Сначала нажми «Раздать роли».');return}phase='День '+round;document.querySelector('#phase').textContent=phase;system('Началось общее обсуждение. Все игроки видят сообщения.');botRound()};
+document.querySelector('#vote').onclick=()=>{if(!roles.length){system('Сначала раздай роли.');return}phase='Голосование';document.querySelector('#phase').textContent=phase;system('Голосование началось! Напиши имя игрока, за которого голосуешь.');let order=[...bots].sort(()=>Math.random()-.5);order.forEach((b,i)=>setTimeout(()=>reply(b[0],`Мой голос — ${bots[(i+2)%8][0]}. Но это лишь моё предположение.`),400+i*500));};
+document.querySelector('#form').addEventListener('submit',e=>{e.preventDefault();let v=document.querySelector('#entry'),t=v.value.trim();if(!t)return;add('👑 AMIR',t,'hostmsg');v.value='';});
+</script>
+</body></html>
